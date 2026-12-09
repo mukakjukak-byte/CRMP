@@ -12,6 +12,7 @@ var _mats := {}
 var _font: Font
 var _rng := RandomNumberGenerator.new()
 var _station_aabb: AABB
+var _shop_aabb: AABB
 var _canopy := {}                 # front, depth, width, cx — для расстановки под навесом
 
 # Габариты площади
@@ -334,62 +335,25 @@ func _bench(parent: Node3D, pos: Vector3) -> void:
 
 # ---------------------------------------------------------------- магазин
 func _shop() -> void:
-	var a := _station_aabb
-	# как на фото: справа от вокзала у восточного забора, вход смотрит на площадь
-	var pos := Vector3(PX1 - 8.5, 0, _canopy.front + _canopy.depth + 3.0)
-	var sh := model("magazin.glb", pos, -90, "trimesh")
+	# Как на фото: слева (запад) от дорожки, перед навесом; вход смотрит на площадь (на восток),
+	# позади — забор, справа от входа — мусорный контейнер.
+	var pos := Vector3(PX0 + 8.5, 0, _canopy.front + _canopy.depth + 4.0)
+	var sh := model("magazin.glb", pos, 90, "trimesh")
 	var bb := world_aabb(sh)
-	add_map(bb.get_center(), Vector2(bb.size.x, bb.size.z), Color(0.65, 0.35, 0.3))
-	# мусорный контейнер рядом
+	_shop_aabb = bb
 	var green := mat(Color(0.12, 0.3, 0.14), 0.7)
 	var cont := Node3D.new()
-	cont.position = Vector3(bb.position.x + 2.0, 0, bb.position.z - 1.4)
+	cont.position = Vector3(bb.end.x - 2.0, 0, bb.position.z - 1.3)
 	add_child(cont)
-	box(cont, Vector3(1.0, 1.1, 1.8), Vector3(0, 0.65, 0), green)
-	box(cont, Vector3(1.05, 0.08, 1.85), Vector3(0, 1.24, 0), mat(Color(0.12, 0.12, 0.12)), false, Vector3(0, 0, 0.08))
+	box(cont, Vector3(1.8, 1.1, 1.0), Vector3(0, 0.65, 0), green)
+	box(cont, Vector3(1.85, 0.08, 1.05), Vector3(0, 1.24, 0), mat(Color(0.12, 0.12, 0.12)), false, Vector3(0.08, 0, 0))
 
 
 # ---------------------------------------------------------------- прокат самоката
 func _kiosk() -> void:
+	# Как на фото: сразу справа от здания вокзала, у правого края навеса, фасадом на площадь.
 	var a := _station_aabb
-	var k := Node3D.new()
-	# как на фото (С на разметке): в правой части под навесом, фасадом на площадь
-	k.position = Vector3(_canopy.cx + _canopy.width * 0.3, 0, _canopy.front + _canopy.depth * 0.4)
-	add_child(k)
-	var frame := mat(Color(0.72, 0.74, 0.76), 0.4)
-	var dark := mat(Color(0.2, 0.22, 0.25), 0.5)
-	var glass := mat(Color(0.55, 0.75, 0.85, 0.45), 0.1, null, 0, true)
-	box(k, Vector3(4.2, 0.2, 3.0), Vector3(0, 0.1, 0), dark)
-	box(k, Vector3(4.6, 0.25, 3.4), Vector3(0, 2.95, 0), frame, false)
-	box(k, Vector3(4.2, 2.7, 0.1), Vector3(0, 1.55, -1.45), frame, false)
-	box(k, Vector3(0.1, 2.7, 3.0), Vector3(-2.05, 1.55, 0), frame, false)
-	box(k, Vector3(0.1, 2.7, 3.0), Vector3(2.05, 1.55, 0), frame, false)
-	box(k, Vector3(4.2, 2.7, 3.0), Vector3(0, 1.55, 0), glass, true).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for x in [-1.4, 0.0, 1.4]:
-		box(k, Vector3(0.08, 2.7, 0.08), Vector3(x, 1.55, 1.5), frame, false)
-	box(k, Vector3(4.2, 0.9, 0.2), Vector3(0, 0.65, 1.45), frame, false)
-	# вывеска
-	box(k, Vector3(4.4, 0.6, 0.12), Vector3(0, 3.4, 1.5), mat(Color(0.95, 0.45, 0.1), 0.5), false)
-	label(k, "ПРОКАТ САМОКАТА", Vector3(0, 3.4, 1.58), 64, Color(1, 1, 1), Color(0.6, 0.25, 0.05), 0.0085)
-	# самокаты у киоска
-	for i in 5:
-		_scooter(k, Vector3(-2.2 + i * 1.1, 0.18, 2.6), 0.2)
-	add_map(k.position, Vector2(4.2, 3.0), Color(0.95, 0.5, 0.1))
-
-
-func _scooter(parent: Node3D, pos: Vector3, rot := 0.0) -> Node3D:
-	var s := Node3D.new()
-	s.position = pos
-	s.rotation.y = rot
-	parent.add_child(s)
-	var body := mat(Color(0.15, 0.75, 0.35), 0.4)
-	var black := mat(Color(0.08, 0.08, 0.08), 0.6)
-	box(s, Vector3(0.16, 0.06, 0.85), Vector3(0, 0.14, 0), body, false)
-	cyl(s, 0.1, 0.05, Vector3(0, 0.1, 0.45), black, false, Vector3(0, 0, PI / 2))
-	cyl(s, 0.1, 0.05, Vector3(0, 0.1, -0.42), black, false, Vector3(0, 0, PI / 2))
-	cyl(s, 0.025, 1.05, Vector3(0, 0.65, 0.47), body, false, Vector3(-0.12, 0, 0))
-	cyl(s, 0.02, 0.5, Vector3(0, 1.17, 0.53), black, false, Vector3(0, 0, PI / 2))
-	return s
+	model("prokat.glb", Vector3(a.end.x + 3.2, 0, a.end.z + 2.2), 0, "trimesh")
 
 
 # ---------------------------------------------------------------- забор
@@ -456,13 +420,15 @@ func _trees() -> void:
 		var r := _rng.randf_range(70, 110)
 		spots.append(Vector3(cos(ang) * r, 0, sin(ang) * r))
 	for p in spots:
+		if _shop_aabb.grow(2.5).has_point(Vector3(p.x, 1.0, p.z)):
+			continue
 		var t := model("bereza.glb", p, _rng.randf_range(0, 360), "", _rng.randf_range(0.8, 1.15), 160.0)
 		cyl(self, 0.25, 3.0, p + Vector3(0, 1.5, 0), mat(Color(0, 0, 0, 0), 1, null, 0, true), true).visible = false
 		add_map(p, Vector2(3, 3), Color(0.55, 0.7, 0.55))
 	# кусты у фасада вокзала
 	var a := _station_aabb
-	for x in [a.position.x + 2, a.position.x + 6, a.end.x - 6, a.end.x - 2]:
-		var k := model("kusty.glb", Vector3(x, 0, a.end.z + 12.5), 0, "box")
+	for x in [a.position.x - 2.0, a.position.x - 5.5]:
+		var k := model("kusty.glb", Vector3(x, 0, a.end.z + 1.0), 0, "box")
 		_tint(k, Color(0.42, 0.3, 0.36))
 
 
@@ -481,7 +447,7 @@ func _props() -> void:
 	# биотуалеты за киоском
 	var pt := mat(Color(0.45, 0.55, 0.62), 0.6)
 	for i in 2:
-		var p := Vector3(a.end.x + 7.2 + i * 1.4, 0, a.end.z - 2.5)
+		var p := Vector3(a.end.x + 7.5 + i * 1.4, 0, a.end.z + 1.0)
 		box(self, Vector3(1.2, 2.3, 1.2), p + Vector3(0, 1.15, 0), pt)
 		box(self, Vector3(1.25, 0.1, 1.25), p + Vector3(0, 2.35, 0), mat(Color(0.3, 0.38, 0.45), 0.6), false)
 	# урны
