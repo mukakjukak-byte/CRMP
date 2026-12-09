@@ -16,8 +16,9 @@ func _process(delta: float) -> void:
 	var p: CharacterBody3D = main.player
 	var shots := [
 		[Vector3(0, 0, 34), 0.0, -0.08, "1_ot_dorozhki"],
-		[Vector3(-26, 0, -32), -2.4, -0.05, "2_sboku"],
-		[Vector3(-6, 0, -1), 1.57, -0.1, "3_magazin"],
+		[Vector3(-24, 0, -27), -1.85, 0.02, "2_kak_foto_1174"],
+		[Vector3(-22, 0, -21), -2.15, 0.02, "2b_kak_foto_1174"],
+		[Vector3(18, 0, -2), -1.57, -0.05, "3_magazin"],
 		[Vector3(2, 0, 2), 0.15, 0.05, "4_navec"],
 	]
 	if i >= shots.size():

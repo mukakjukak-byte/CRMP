@@ -18,7 +18,7 @@ var _canopy := {}                 # front, depth, width, cx — для расс�
 # Габариты площади
 const PX0 := -36.0
 const PX1 := 42.0
-const PZ0 := -40.0
+const PZ0 := -52.0
 const PZ1 := 14.0
 
 
@@ -285,9 +285,9 @@ func _station() -> void:
 	# --- навес перед вокзалом (синий профнастил по краю, как на фото) ---
 	var front := a.end.z + 0.5
 	var depth := 11.0
-	var width := a.size.x + 6.0
+	var width := a.size.x + 14.0
 	var h := 5.2
-	var cx := a.get_center().x
+	var cx := a.get_center().x + 4.0
 	_canopy = {"front": front, "depth": depth, "width": width, "cx": cx}
 	var cv := Node3D.new()
 	cv.position = Vector3(cx, 0, front + depth / 2)
@@ -335,15 +335,15 @@ func _bench(parent: Node3D, pos: Vector3) -> void:
 
 # ---------------------------------------------------------------- магазин
 func _shop() -> void:
-	# Как на фото: слева (запад) от дорожки, перед навесом; вход смотрит на площадь (на восток),
-	# позади — забор, справа от входа — мусорный контейнер.
-	var pos := Vector3(PX0 + 8.5, 0, _canopy.front + _canopy.depth + 4.0)
-	var sh := model("magazin.glb", pos, 90, "trimesh")
+	# Как на фото (М): правее навеса и чуть дальше от вокзала, у правого забора, вход смотрит на площадь.
+	var a := _station_aabb
+	var pos := Vector3(PX1 - 8.0, 0, _canopy.front + _canopy.depth + 8.0)
+	var sh := model("magazin.glb", pos, -90, "trimesh")
 	var bb := world_aabb(sh)
 	_shop_aabb = bb
 	var green := mat(Color(0.12, 0.3, 0.14), 0.7)
 	var cont := Node3D.new()
-	cont.position = Vector3(bb.end.x - 2.0, 0, bb.position.z - 1.3)
+	cont.position = Vector3(bb.position.x + 2.5, 0, bb.position.z - 1.3)
 	add_child(cont)
 	box(cont, Vector3(1.8, 1.1, 1.0), Vector3(0, 0.65, 0), green)
 	box(cont, Vector3(1.85, 0.08, 1.05), Vector3(0, 1.24, 0), mat(Color(0.12, 0.12, 0.12)), false, Vector3(0.08, 0, 0))
@@ -351,9 +351,10 @@ func _shop() -> void:
 
 # ---------------------------------------------------------------- прокат самоката
 func _kiosk() -> void:
-	# Как на фото: сразу справа от здания вокзала, у правого края навеса, фасадом на площадь.
+	# Как на фото (С): под правым концом навеса, ближе к его переднему краю, фасадом на площадь.
 	var a := _station_aabb
-	model("prokat.glb", Vector3(a.end.x + 3.2, 0, a.end.z + 2.2), 0, "trimesh")
+	var right_end: float = _canopy.cx + _canopy.width / 2
+	model("prokat.glb", Vector3(right_end - 4.5, 0.18, _canopy.front + _canopy.depth * 0.55), 0, "trimesh")
 
 
 # ---------------------------------------------------------------- забор
@@ -447,7 +448,7 @@ func _props() -> void:
 	# биотуалеты за киоском
 	var pt := mat(Color(0.45, 0.55, 0.62), 0.6)
 	for i in 2:
-		var p := Vector3(a.end.x + 7.5 + i * 1.4, 0, a.end.z + 1.0)
+		var p := Vector3(a.end.x + 3.0 + i * 1.4, 0, a.end.z + 1.2)
 		box(self, Vector3(1.2, 2.3, 1.2), p + Vector3(0, 1.15, 0), pt)
 		box(self, Vector3(1.25, 0.1, 1.25), p + Vector3(0, 2.35, 0), mat(Color(0.3, 0.38, 0.45), 0.6), false)
 	# урны
