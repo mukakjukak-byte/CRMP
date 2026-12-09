@@ -17,7 +17,7 @@ var _canopy := {}                 # front, depth, width, cx — для расс�
 
 # Габариты площади
 const PX0 := -36.0
-const PX1 := 42.0
+const PX1 := 48.0
 const PZ0 := -52.0
 const PZ1 := 14.0
 
@@ -330,20 +330,16 @@ func _bench(parent: Node3D, pos: Vector3) -> void:
 
 # ---------------------------------------------------------------- магазин
 func _shop() -> void:
-	# По разметке (М): справа у забора, вход смотрит на площадь и навес.
-	var a := _station_aabb
-	var pos := Vector3(_canopy.cx + _canopy.width / 2 - 4.0, 0, PZ1 - 7.6)
-	var sh := model("magazin.glb", pos, 180, "trimesh")
+	# Клетка Д8 (немного Е8) на плане сверху.
+	var sh := model("magazin.glb", Vector3(-0.3, 0, 9.9), 90, "trimesh", 0.75)
 	var bb := world_aabb(sh)
 	_shop_aabb = bb
 
 
 # ---------------------------------------------------------------- прокат самоката
 func _kiosk() -> void:
-	# По разметке (С): сразу за правым концом навеса, фасадом на площадь.
-	var a := _station_aabb
-	var right_end: float = _canopy.cx + _canopy.width / 2
-	model("prokat.glb", Vector3(right_end + 7.0, 0, _canopy.front + _canopy.depth * 0.6), -90, "trimesh")
+	# Клетка К7 на плане сверху, фасадом к площади.
+	model("prokat.glb", Vector3(44.5, 0, 2.0), -90, "trimesh")
 
 
 # ---------------------------------------------------------------- забор
@@ -457,7 +453,7 @@ func _spawn_player() -> void:
 
 	player = CharacterBody3D.new()
 	player.set_script(load("res://scripts/player.gd"))
-	player.position = Vector3(0, 0.2, PZ1 + 20)
+	player.position = Vector3(14, 0.2, 2)
 	add_child(player)
 	player_model = Node3D.new()
 	player_model.set_script(load("res://scripts/character.gd"))
