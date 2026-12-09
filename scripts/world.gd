@@ -469,7 +469,7 @@ func _spawn_player() -> void:
 	add_child(player)
 	player_model = Node3D.new()
 	player_model.set_script(load("res://scripts/character.gd"))
-	player_model.set("model_path", "res://models/igrok.glb")
+	player_model.set("model_path", "res://models/bomzh.glb")
 	player_model.rotation.y = PI
 	player.add_child(player_model)
 	player.model = player_model

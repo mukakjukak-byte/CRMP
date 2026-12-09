@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://tnv3hj3lj4w3"
-path="res://.godot/imported/igrok_Image_0.jpg-4e769aa4fbe8dc4b369349b98977fd8f.ctex"
+uid="uid://clqyd16skve41"
+path="res://.godot/imported/bomzh_Image_0.jpg-8492e666e08045266b59e6a894c44ae1.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "7a14c5597cbfcb3b7611073b278666dc"
+"md5": "a043a58cf2f648fba391f412ed69b494"
 }
 
 [deps]
 
-source_file="res://models/igrok_Image_0.jpg"
-dest_files=["res://.godot/imported/igrok_Image_0.jpg-4e769aa4fbe8dc4b369349b98977fd8f.ctex"]
+source_file="res://models/bomzh_Image_0.jpg"
+dest_files=["res://.godot/imported/bomzh_Image_0.jpg-8492e666e08045266b59e6a894c44ae1.ctex"]
 
 [params]
 
