@@ -1,9 +1,9 @@
 // Небо в стиле КРМП: бирюзовый горизонт, тёплые закатные облака, низкое солнце.
 shader_type sky;
 
-uniform vec3 horizon_color : source_color = vec3(0.42, 0.86, 0.95);
-uniform vec3 zenith_color : source_color = vec3(0.52, 0.6, 0.66);
-uniform vec3 cloud_light : source_color = vec3(1.0, 0.72, 0.42);
+uniform vec3 horizon_color : source_color = vec3(0.7, 0.8, 0.87);
+uniform vec3 zenith_color : source_color = vec3(0.34, 0.5, 0.7);
+uniform vec3 cloud_light : source_color = vec3(1.0, 0.82, 0.66);
 uniform vec3 cloud_dark : source_color = vec3(0.55, 0.45, 0.4);
 uniform vec3 ground_color : source_color = vec3(0.75, 0.78, 0.8);
 

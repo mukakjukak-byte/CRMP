@@ -219,26 +219,55 @@ func _environment() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.6
+	env.ambient_light_energy = 0.42
+	env.ambient_light_sky_contribution = 0.85
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 0.85
-	env.tonemap_white = 1.6
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 0.78
+	env.tonemap_white = 3.0
+	# лёгкое свечение светлых мест (снег, небо у горизонта)
+	env.glow_enabled = true
+	env.glow_intensity = 0.25
+	env.glow_strength = 0.9
+	env.glow_bloom = 0.0
+	env.glow_hdr_threshold = 1.4
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	# цветокоррекция: чуть контрастнее и сочнее, как в КРМП
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.1
+	env.adjustment_saturation = 1.0
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.72, 0.85, 0.9)
-	env.fog_density = 0.0035
-	env.fog_sky_affect = 0.15
+	env.fog_light_color = Color(0.72, 0.8, 0.87)
+	env.fog_sun_scatter = 0.25
+	env.fog_density = 0.004
+	env.fog_sky_affect = 0.12
 	we.environment = env
 	add_child(we)
 
+	# солнце: низкое зимнее, тёплое
 	var sun := DirectionalLight3D.new()
-	sun.light_color = Color(1.0, 0.9, 0.8)
-	sun.light_energy = 0.85
-	sun.rotation_degrees = Vector3(-32, -35, 0)
+	sun.light_color = Color(1.0, 0.86, 0.7)
+	sun.light_energy = 1.0
+	sun.rotation_degrees = Vector3(-28, -35, 0)
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 70
+	sun.shadow_bias = 0.04
+	sun.shadow_normal_bias = 1.2
+	sun.shadow_blur = 1.5
+	sun.shadow_opacity = 0.85
+	sun.directional_shadow_max_distance = 80
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_split_1 = 0.2
+	sun.directional_shadow_blend_splits = true
 	add_child(sun)
+
+	# холодный рассеянный свет от неба с противоположной стороны (без теней)
+	var fill := DirectionalLight3D.new()
+	fill.light_color = Color(0.62, 0.74, 0.95)
+	fill.light_energy = 0.28
+	fill.rotation_degrees = Vector3(-45, 145, 0)
+	fill.shadow_enabled = false
+	fill.light_specular = 0.0
+	add_child(fill)
 
 
 func _ground() -> void:
@@ -261,7 +290,7 @@ func _ground() -> void:
 	pp.size = Vector2(PX1 - PX0, PZ1 - PZ0)
 	plaza.mesh = pp
 	plaza.position = Vector3((PX0 + PX1) / 2, 0.03, (PZ0 + PZ1) / 2)
-	plaza.material_override = mat(Color(1, 1, 1), 0.95, noise_tex(0.06, 256, Color(0.44, 0.41, 0.37), Color(0.6, 0.56, 0.51)), 0.06)
+	plaza.material_override = mat(Color(1, 1, 1), 0.95, noise_tex(0.06, 256, Color(0.34, 0.35, 0.36), Color(0.5, 0.51, 0.52)), 0.06)
 	add_child(plaza)
 	# дорожка к вокзалу
 	var path := MeshInstance3D.new()
@@ -411,6 +440,7 @@ func _trees() -> void:
 		var t := model("bereza.glb", p, _rng.randf_range(0, 360), "", _rng.randf_range(0.8, 1.15), 160.0)
 		for mi in _meshes(t):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_tint(t, Color(0.74, 0.76, 0.8))
 		cyl(self, 0.25, 3.0, p + Vector3(0, 1.5, 0), mat(Color(0, 0, 0, 0), 1, null, 0, true), true).visible = false
 		add_map(p, Vector2(3, 3), Color(0.55, 0.7, 0.55))
 	# кусты у фасада вокзала
