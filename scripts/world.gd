@@ -34,7 +34,6 @@ func _ready() -> void:
 	_road()
 	_trees()
 	_lamps()
-	_props()
 	_spawn_player()
 	_snowfall()
 
@@ -311,10 +310,6 @@ func _station() -> void:
 			cyl(cv, 0.15, h, Vector3(x, h / 2, row), steel, true)
 	# платформа под навесом
 	box(cv, Vector3(width, 0.18, depth + 0.5), Vector3(0, 0.09, 0), mat(Color(1, 1, 1), 0.95, noise_tex(0.1, 128, Color(0.55, 0.54, 0.52), Color(0.7, 0.69, 0.66)), 0.3))
-	# скамейки
-	for i in 4:
-		var x: float = lerp(-width / 2 + 4.0, width / 2 - 4.0, i / 3.0)
-		_bench(cv, Vector3(x, 0.18, -depth / 2 + 1.6))
 	add_map(cv.position, Vector2(width, depth), Color(0.25, 0.45, 0.85))
 
 
@@ -335,26 +330,20 @@ func _bench(parent: Node3D, pos: Vector3) -> void:
 
 # ---------------------------------------------------------------- магазин
 func _shop() -> void:
-	# Как на фото (М): правее навеса и чуть дальше от вокзала, у правого забора, вход смотрит на площадь.
+	# По разметке (М): справа у забора, вход смотрит на площадь и навес.
 	var a := _station_aabb
-	var pos := Vector3(PX1 - 8.0, 0, _canopy.front + _canopy.depth + 8.0)
-	var sh := model("magazin.glb", pos, -90, "trimesh")
+	var pos := Vector3(_canopy.cx + _canopy.width / 2 - 4.0, 0, PZ1 - 7.6)
+	var sh := model("magazin.glb", pos, 180, "trimesh")
 	var bb := world_aabb(sh)
 	_shop_aabb = bb
-	var green := mat(Color(0.12, 0.3, 0.14), 0.7)
-	var cont := Node3D.new()
-	cont.position = Vector3(bb.position.x + 2.5, 0, bb.position.z - 1.3)
-	add_child(cont)
-	box(cont, Vector3(1.8, 1.1, 1.0), Vector3(0, 0.65, 0), green)
-	box(cont, Vector3(1.85, 0.08, 1.05), Vector3(0, 1.24, 0), mat(Color(0.12, 0.12, 0.12)), false, Vector3(0.08, 0, 0))
 
 
 # ---------------------------------------------------------------- прокат самоката
 func _kiosk() -> void:
-	# Как на фото (С): под правым концом навеса, ближе к его переднему краю, фасадом на площадь.
+	# По разметке (С): сразу за правым концом навеса, фасадом на площадь.
 	var a := _station_aabb
 	var right_end: float = _canopy.cx + _canopy.width / 2
-	model("prokat.glb", Vector3(right_end - 4.5, 0.18, _canopy.front + _canopy.depth * 0.55), 0, "trimesh")
+	model("prokat.glb", Vector3(right_end + 7.0, 0, _canopy.front + _canopy.depth * 0.6), -90, "trimesh")
 
 
 # ---------------------------------------------------------------- забор
@@ -424,6 +413,8 @@ func _trees() -> void:
 		if _shop_aabb.grow(2.5).has_point(Vector3(p.x, 1.0, p.z)):
 			continue
 		var t := model("bereza.glb", p, _rng.randf_range(0, 360), "", _rng.randf_range(0.8, 1.15), 160.0)
+		for mi in _meshes(t):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		cyl(self, 0.25, 3.0, p + Vector3(0, 1.5, 0), mat(Color(0, 0, 0, 0), 1, null, 0, true), true).visible = false
 		add_map(p, Vector2(3, 3), Color(0.55, 0.7, 0.55))
 	# кусты у фасада вокзала
